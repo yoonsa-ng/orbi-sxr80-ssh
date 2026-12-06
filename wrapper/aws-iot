@@ -1,0 +1,39 @@
+#!/bin/sh
+# aws-iot wrapper for NETGEAR Orbi Pro SXR80 (stock firmware, V4.3.3.200).
+#
+# Placed at usr/sbin/aws-iot inside the gzip tar on the "rae" MTD partition. The stock
+# /etc/init.d/aws boot hook installs it to /usr/sbin and runs it as root at boot (S99).
+# It brings up Dropbear SSH (key-only), then execs the real analytics agent so NETGEAR
+# Insight/analytics keeps working unchanged.
+#
+# Ships no keys and no binaries. See README.md / SETUP.md. Your own router, your own risk.
+
+RAE=/tmp/router-analytics
+BIN=/usr/sbin
+
+# extracted binaries can arrive without the execute bit — force it
+chmod 755 "$BIN/dropbear" "$BIN/aws-iot.real" "$BIN/data_collector" "$BIN/subscribe_publish_sample" 2>/dev/null
+
+# Dropbear refuses authorized_keys when the home dir is world-writable.
+# Firmware defaults root's home to /tmp (1777); move it to /root (755).
+if grep -q '^root:x:0:0:root:/tmp:' /etc/passwd 2>/dev/null; then
+    sed -i 's#^root:x:0:0:root:/tmp:#root:x:0:0:root:/root:#' /etc/passwd
+fi
+
+# install root's authorized_keys from the persistent (rae-backed) copy
+mkdir -p /root/.ssh
+chmod 700 /root/.ssh 2>/dev/null
+if [ -f "$RAE/authorized_keys" ]; then
+    cp "$RAE/authorized_keys" /root/.ssh/authorized_keys
+    chmod 600 /root/.ssh/authorized_keys 2>/dev/null
+fi
+
+# start dropbear once: -s disables ALL password logins (key-only, root included);
+# persistent ed25519 host key via -r so the host fingerprint survives reboots
+HK="$RAE/dropbear_ed25519_host_key"
+if ! pidof dropbear >/dev/null 2>&1; then
+    "$BIN/dropbear" -s -p 22 -r "$HK" >/dev/null 2>&1
+fi
+
+# hand off to the real analytics agent
+exec "$BIN/aws-iot.real" "$@"

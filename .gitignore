@@ -1,0 +1,37 @@
+# Never commit anything proprietary, secret, or device-specific to this repo.
+
+# NETGEAR / proprietary binaries
+aws-iot
+aws-iot.real
+data_collector
+subscribe_publish_sample
+*.real
+
+# ...but DO keep the wrapper script (original work, the whole point of the repo)
+!wrapper/
+!wrapper/aws-iot
+
+# Dropbear binaries (bring your own; don't redistribute)
+dropbear
+dropbearkey
+
+# Flash images and partition dumps (contain proprietary binaries)
+*.bin
+*.img
+*.tar
+*.tar.gz
+*.gz
+
+# Keys of any kind — private, host, or otherwise
+*host_key*
+*hostkey*
+*.key
+*.pem
+id_*
+dropbear_*
+authorized_keys
+
+# Local backups / staging
+bkp/
+stage/
+serve/
