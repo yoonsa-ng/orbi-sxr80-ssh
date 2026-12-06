@@ -4,6 +4,8 @@ Add **key-only SSH** to a NETGEAR Orbi Pro WiFi 6 (SXR80) that **survives reboot
 **without replacing the firmware** (no OpenWrt, no Voxel) and **without any remote exploit**.
 It rides a boot mechanism that already ships in the stock firmware.
 
+My router is mine, but the stock firmware didn't get the memo: no SSH, no shell, no way in. So I found a door Netgear shipped themselves — not a bug, a feature — and put my own lock on it. The router still thinks everything is normal.
+
 > ⚠️ **Read this first.**
 > This is for **your own router**, done with the physical/admin access you already have.
 > It writes to one non-critical flash partition and **fails safe** — a bad image means
